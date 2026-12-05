@@ -6,7 +6,7 @@ extends Node2D
 signal arrived
 signal canceled
 
-const SPEED := 420.0
+var speed := 420.0  # ミニゲーム（みつばちの案内）ではゆっくりにする
 
 var bounds := Rect2(0, 0, 720, 1280)
 var target := Vector2.ZERO
@@ -28,10 +28,10 @@ func _process(delta: float) -> void:
 		if walking:
 			walking = false
 			canceled.emit()
-		position = (position + dir * SPEED * delta).clamp(bounds.position, bounds.end)
+		position = (position + dir * speed * delta).clamp(bounds.position, bounds.end)
 		moving = true
 	elif walking:
-		position = position.move_toward(target, SPEED * delta)
+		position = position.move_toward(target, speed * delta)
 		moving = true
 		if position == target:
 			walking = false

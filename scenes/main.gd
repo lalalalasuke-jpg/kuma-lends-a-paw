@@ -18,8 +18,12 @@ const YARD := Rect2(40, 330, 640, 700)          # 柵の中（くまが歩ける
 const ZONE := {"chicken": Rect2(70, 520, 380, 360), "cow": Rect2(500, 560, 150, 260)}
 const FLOWER_POS := Vector2(320, 440)
 const HIVE_POS := Vector2(590, 450)
-const NEEDS := {"chicken": ["feed", "water", "pet"], "cow": ["hay", "water", "brush"], "flower": ["water"], "hive": ["check"]}
-const NEED_BASE := {"chicken": 9.0, "cow": 10.0, "flower": 13.0, "hive": 12.0}
+const NEEDS := {"chicken": ["feed", "water", "pet"], "cow": ["hay", "water", "brush"], "flower": ["water"], "hive": ["check"], "feeder": ["feed"], "hayrack": ["hay"]}
+const NEED_BASE := {"chicken": 9.0, "cow": 10.0, "flower": 18.0, "hive": 18.0, "feeder": 16.0, "hayrack": 18.0}
+const DAY_SPEEDUP := 0.93           # 1日ごとに吹き出しの間かくが何倍になるか
+const MAX_NEEDS := 4                # 同時に出る吹き出しの上限
+const FEEDER_POS := Vector2(400, 890)   # えさ入れ（買うと にわとりの『ごはん』はここにまとめて入れる）
+const HAYRACK_POS := Vector2(620, 840)  # ほし草入れ
 const WANT := {"feed": "feed", "hay": "hay", "water": "water", "brush": "brush", "pet": "", "check": "", "build": ""}
 const GRACE := 4.0                  # 吹き出しが出てから機嫌が下がり始めるまで
 const WAIT_DROP := 2.2              # 待たせている間、1秒ごとに下がる機嫌
@@ -44,6 +48,10 @@ const SHOP := {
 	"feed_bag": {"name": "大きなえさ袋", "desc": "えさを3回分 持てる", "price": 120},
 	"bucket": {"name": "大きなバケツ", "desc": "お水を3回分 持てる", "price": 120},
 	"seeds": {"name": "花の種", "desc": "荒れた花畑に植える", "price": 80},
+	"good_feed": {"name": "いいえさ", "desc": "にわとりが ごはんを ほしがりにくくなる", "price": 150},
+	"good_hay": {"name": "いいほし草", "desc": "牛が ほし草を ほしがりにくくなる", "price": 150},
+	"feeder": {"name": "えさ入れ", "desc": "ごはんは えさ入れに まとめて入れればOK", "price": 200},
+	"hayrack": {"name": "ほし草入れ", "desc": "ほし草は ほし草入れに入れればOK", "price": 180},
 }
 const WILD_FLOWERS := [Vector2(250, 640), Vector2(440, 760), Vector2(430, 560)]
 const SWARM_START := Vector2(110, 900)
@@ -59,6 +67,8 @@ var beings: Array = []    # 動物・花畑・巣箱 {kind, name, pos, target, f
 var cow: Dictionary
 var flower: Dictionary
 var hive: Dictionary
+var feeder: Dictionary
+var hayrack: Dictionary
 var flower_stage := 0     # 0 荒れたまま / 1 芽 / 2 咲いた
 var bloom_day := 0
 var hive_stage := 0       # 0 なし / 1 組み立て中 / 2 できた（みつばち待ち）/ 3 みつばちがいる
@@ -123,9 +133,13 @@ func _ready() -> void:
 	cow = _make("cow", COW_NAME, Vector2(570, 690), false)
 	flower = _make("flower", "花畑", FLOWER_POS, false)
 	hive = _make("hive", "巣箱", HIVE_POS, false)
+	feeder = _make("feeder", "えさ入れ", FEEDER_POS, false)
+	hayrack = _make("hayrack", "ほし草入れ", HAYRACK_POS, false)
 	beings.append(cow)
 	beings.append(flower)
 	beings.append(hive)
+	beings.append(feeder)
+	beings.append(hayrack)
 	for id in STATIONS:
 		stations[id] = {"id": id, "pos": STATIONS[id]}
 	_build_ui()
@@ -169,8 +183,8 @@ func _start_day() -> void:
 
 
 func _interval(base: float) -> float:
-	# 日が進むと短くなる（1日ごとに 0.85 倍）
-	return base * pow(0.85, day - 1) * randf_range(0.8, 1.25)
+	# 日が進むと短くなる（1日ごとに DAY_SPEEDUP 倍）
+	return base * pow(DAY_SPEEDUP, day - 1) * randf_range(0.8, 1.25)
 
 
 func _end_day() -> void:
@@ -352,19 +366,31 @@ func _process(delta: float) -> void:
 
 
 func _update_beings(delta: float) -> void:
+	var showing := _active().filter(func(b): return b.need != "").size()
 	for b in _active():
 		b.t += delta
 		var animal: bool = b.kind == "chicken" or b.kind == "cow"
 		if b.need == "":
 			b.next -= delta
 			if b.next <= 0:
-				_new_need(b)
+				if showing >= MAX_NEEDS:
+					b.next = randf_range(0.8, 1.6)  # 吹き出しが多いときは少し待ってもらう
+				else:
+					_new_need(b)
+					if b.need != "":
+						showing += 1
 			if animal:
 				_wander(b, delta)
 		else:
 			b.wait += delta
 			if b.wait > GRACE and b.need != "build":
-				b.mood -= WAIT_DROP * delta
+				if b.kind == "feeder" or b.kind == "hayrack":
+					# 入れ物がからっぽ → 食べる子たちの機嫌が下がる
+					for a in _animals():
+						if (a.kind == "chicken") == (b.kind == "feeder"):
+							a.mood -= WAIT_DROP * 0.6 * delta
+				else:
+					b.mood -= WAIT_DROP * delta
 		if animal:
 			var dirt := 0.0
 			for p in poops:
@@ -384,9 +410,30 @@ func _new_need(b: Dictionary) -> void:
 			b.next = 999.0
 			return
 	else:
-		var list: Array = NEEDS[b.kind]
-		b.need = list[randi() % list.size()]
+		b.need = _pick_need(b.kind)
 	b.wait = 0.0
+
+
+# いいえさ・いいほし草で ほしがりにくく、えさ入れ・ほし草入れがあれば個別には ほしがらない
+func _pick_need(kind: String) -> String:
+	var list: Array = NEEDS[kind]
+	var weights := []
+	for n in list:
+		var wgt := 1.0
+		if kind == "chicken" and n == "feed":
+			wgt = 0.0 if owned.has("feeder") else (0.5 if owned.has("good_feed") else 1.0)
+		if kind == "cow" and n == "hay":
+			wgt = 0.0 if owned.has("hayrack") else (0.5 if owned.has("good_hay") else 1.0)
+		weights.append(wgt)
+	var total := 0.0
+	for x in weights:
+		total += x
+	var r := randf() * total
+	for i in list.size():
+		r -= weights[i]
+		if r <= 0 and weights[i] > 0:
+			return list[i]
+	return list[-1]
 
 
 func _wander(b: Dictionary, delta: float) -> void:
@@ -442,7 +489,7 @@ func _update_work(delta: float) -> void:
 	_walk_to_job(queue[0])
 
 
-const STAND := {"chicken": 70.0, "cow": 115.0, "flower": 140.0, "hive": 80.0}
+const STAND := {"chicken": 70.0, "cow": 115.0, "flower": 140.0, "hive": 80.0, "feeder": 70.0, "hayrack": 70.0}
 
 func _walk_to_job(job: Dictionary) -> void:
 	var p: Vector2 = job.ref.pos
@@ -539,7 +586,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		queue.append(job)
 
 
-const HIT := {"chicken": [Vector2(0, -16), 85.0], "cow": [Vector2(0, -30), 110.0], "flower": [Vector2(0, -10), 120.0], "hive": [Vector2(0, -30), 85.0]}
+const HIT := {"chicken": [Vector2(0, -16), 85.0], "cow": [Vector2(0, -30), 110.0], "flower": [Vector2(0, -10), 120.0], "hive": [Vector2(0, -30), 85.0], "feeder": [Vector2(0, -10), 70.0], "hayrack": [Vector2(0, -20), 70.0]}
 
 func _pick(pos: Vector2) -> Dictionary:
 	var best := {}
@@ -619,6 +666,10 @@ func _draw_world() -> void:
 		w.draw_rect(pen, Color(0.75, 0.68, 0.48))
 		w.draw_rect(pen, wood, false, 6)
 	_coop(w, Vector2(110, 420))
+	if feeder.active:
+		_container(w, FEEDER_POS, feeder, Color(0.95, 0.8, 0.35))
+	if hayrack.active:
+		_container(w, HAYRACK_POS, hayrack, Color(0.9, 0.78, 0.4))
 	_flowerbed(w)
 	_hive(w)
 	if mode == "swarm":
@@ -803,6 +854,8 @@ func _bubble_y(b: Dictionary) -> float:
 			return -80.0
 		"hive":
 			return -150.0
+		"feeder", "hayrack":
+			return -80.0
 	return -80.0
 
 
@@ -1077,6 +1130,8 @@ func _capacity(item: String) -> int:
 func _shop_open(id: String) -> bool:
 	if id == "seeds":
 		return hint_given and flower_stage == 0
+	if id == "good_hay" or id == "hayrack":
+		return cow.active
 	return true
 
 
@@ -1117,4 +1172,25 @@ func _buy(id: String) -> void:
 		flower_stage = 1
 		flower.active = true
 		bloom_day = day + 2
+	if id == "feeder":
+		feeder.active = true
+		for c in _animals():  # もう出ている『ごはん』の吹き出しは えさ入れへ
+			if c.need == "feed":
+				c.need = ""
+	if id == "hayrack":
+		hayrack.active = true
+		if cow.need == "hay":
+			cow.need = ""
 	_refresh_shop()
+
+
+
+func _container(w: Node2D, p: Vector2, b: Dictionary, fill: Color) -> void:
+	# えさ入れ・ほし草入れ。からっぽ（吹き出しが出ている）ときは中身なし
+	var r := Rect2(p + Vector2(-44, -20), Vector2(88, 34))
+	w.draw_rect(r, Color(0.6, 0.42, 0.25))
+	w.draw_rect(r, INK, false, 3)
+	if b.need == "":
+		for k in 7:
+			w.draw_circle(p + Vector2(-33 + k * 11, -20 - (k % 2) * 4), 6, fill)
+	w.draw_string(FONT, p + Vector2(-60, 36), b.name, HORIZONTAL_ALIGNMENT_CENTER, 120, 18, INK)

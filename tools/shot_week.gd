@@ -82,7 +82,17 @@ func _initialize() -> void:
 	m._start_day()
 	await create_timer(1.0).timeout
 	m.hive.need = "check"
+	m.money = 2000
+	m._buy("feeder")
+	m._buy("hayrack")
+	m._buy("good_feed")
+	m.feeder.need = "feed"
 	await shot("11_bees_day")
+	var cnt := 0
+	for k in 40:
+		await create_timer(0.25).timeout
+		cnt = max(cnt, m._active().filter(func(b): return b.need != "").size())
+	print("max bubbles=", cnt, " feed needs on chickens=", m._animals().filter(func(b): return b.need == "feed").size())
 	m.day = m.LAST_DAY
 	for b in m.beings:
 		b.friend = 3

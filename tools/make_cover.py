@@ -29,3 +29,29 @@ for lang, lines, size in [("ja", ["くま紳士の", "牧場おてつだい"], 5
         y += size + 16
     im.convert("RGB").save(f"docs/store/images/cover_{lang}.png")
 print("ok")
+
+# note の見出し画像（1280x670）: docs/store/images/note-header.png
+NW, NH = 1280, 670
+nb = Image.open("art/pic/ranch_friends.jpg").convert("RGB")
+s = max(NW / nb.width, NH / nb.height)
+nb = nb.resize((int(nb.width * s), int(nb.height * s)), Image.LANCZOS)
+nb = nb.crop(((nb.width - NW) // 2, (nb.height - NH) // 2, (nb.width - NW) // 2 + NW, (nb.height - NH) // 2 + NH)).filter(ImageFilter.GaussianBlur(1.2))
+im = nb.convert("RGBA")
+k2 = Image.open("art/ch/kuma.png").convert("RGBA")
+k2 = k2.resize((int(k2.width * 520 / k2.height), 520), Image.LANCZOS)
+u2 = Image.open("art/ch/uma.png").convert("RGBA")
+u2 = u2.resize((int(u2.width * 500 / u2.height), 500), Image.LANCZOS)
+im.alpha_composite(u2, (NW - u2.width - 30, NH - u2.height - 6))
+im.alpha_composite(k2, (NW - u2.width - k2.width + 60, NH - k2.height))
+d = ImageDraw.Draw(im)
+fs = ImageFont.truetype(FONT, 34)
+fb = ImageFont.truetype(FONT, 76)
+lines = [("週末1本チャレンジ 5本目", fs), ("くま紳士の", fb), ("牧場おてつだい", fb), ("動物のお世話 × 出荷 × お話", fs)]
+tw = max(d.textlength(t, font=f) for t, f in lines)
+d.rounded_rectangle((50, 80, 50 + tw + 70, 80 + 400), 30, fill=(255, 248, 236, 238), outline=(160, 82, 45), width=5)
+y = 112
+for t, f in lines:
+    d.text((85, y), t, font=f, fill=INK)
+    y += (f.size + 26)
+im.convert("RGB").save("docs/store/images/note-header.png")
+print("note ok")

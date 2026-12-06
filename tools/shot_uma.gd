@@ -5,7 +5,7 @@ func _initialize() -> void:
 	var m = load("res://scenes/main.tscn").instantiate()
 	root.add_child(m)
 	await process_frame
-	for n in ["uma", "uma_b"]:
+	for n in ["uma"]:
 		m.story._set_bg("ranch")
 		m.story._set_chars("%s kuma" % n)
 		m.story._show_line("コマ", "……あんたが、ポン吉の手紙にあった くまさんかい")

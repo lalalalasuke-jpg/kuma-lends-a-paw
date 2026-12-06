@@ -1145,20 +1145,30 @@ func _refresh_shop() -> void:
 	head.add_theme_font_size_override("font_size", 24)
 	head.add_theme_color_override("font_color", Color(0.25, 0.18, 0.12))
 	shop_box.add_child(head)
+	# 買ったものはボタンにせず 1行にまとめる（長い文字で枠が広がらないように）
+	var have := []
 	for id in SHOP:
-		if not _shop_open(id):
+		if owned.has(id):
+			have.append(SHOP[id].name)
+	if not have.is_empty():
+		var lb := Label.new()
+		lb.text = "持ってる道具: " + "・".join(have)
+		lb.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		lb.custom_minimum_size = Vector2(560, 0)
+		lb.add_theme_font_size_override("font_size", 20)
+		lb.add_theme_color_override("font_color", Color(0.45, 0.36, 0.28))
+		shop_box.add_child(lb)
+	for id in SHOP:
+		if not _shop_open(id) or owned.has(id):
 			continue
 		var it: Dictionary = SHOP[id]
 		var b := Button.new()
-		b.add_theme_font_size_override("font_size", 22)
-		b.custom_minimum_size = Vector2(0, 54)
-		if owned.has(id):
-			b.text = "%s（%s）  買った！" % [it.name, it.desc]
-			b.disabled = true
-		else:
-			b.text = "%s（%s）  %dG" % [it.name, it.desc, it.price]
-			b.disabled = money < it.price
-			b.pressed.connect(_buy.bind(id))
+		b.add_theme_font_size_override("font_size", 20)
+		b.custom_minimum_size = Vector2(560, 54)
+		b.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		b.text = "%s  %dG\n%s" % [it.name, it.price, it.desc]
+		b.disabled = money < it.price
+		b.pressed.connect(_buy.bind(id))
 		shop_box.add_child(b)
 
 

@@ -84,7 +84,7 @@ X: @lalakurosoft
 
 ## itch.io の設定メモ
 
-- Title: The Bear Gentleman Lends a Paw ／ Project URL: the-bear-gentleman-lends-a-paw（公開済み https://lalasuke.itch.io/the-bear-gentleman-lends-a-paw ）
+- Title: The Bear Gentleman Lends a Paw ／ Project URL: kuma-lends-a-paw（公開済み https://lalasuke.itch.io/kuma-lends-a-paw ）
 - Short description: A cozy week of animal care on a little ranch.
 - Kind of project: HTML ／ zip（build/kuma-lends-a-paw-web.zip）をアップして「This file will be played in the browser」にチェック
 - Embed options: Viewport 450×800（縦）／ Mobile friendly にチェック（Orientation: Portrait）／ Fullscreen button にチェック
@@ -114,7 +114,7 @@ New game: The Bear Gentleman Lends a Paw 🐄
 
 Lalasuke spends a week helping out at Koma's ranch: chickens, a cow, and maybe some bees. 3 endings. Plays in your browser (EN/JP).
 
-▶ https://lalasuke.itch.io/the-bear-gentleman-lends-a-paw
+▶ https://lalasuke.itch.io/kuma-lends-a-paw
 
 #indiegame #itchio
 ```

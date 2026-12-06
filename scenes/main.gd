@@ -330,7 +330,7 @@ func _next_day() -> void:
 	if hint_ready and not hint_given:
 		hint_given = true
 		event = true
-		lines.append("……ほう。きのうの、ひさしぶりに見る いい出来だったよ。\nこの子たち、あんたに なついたね。\nそうだ、ららすけ。柵の上のほうに、荒れた花畑があるだろう。\n昔は花がいっぱいでね、みつばちも来てたんだ。\n花の種は 夕方のお店で買えるよ。……まあ、気が向いたらでいいけどね。")
+		lines.append("……ほう。きのうの卵とミルク、ひさしぶりに見る いい出来だったよ。\nこの子たち、あんたに なついたね。\nそうだ、ららすけ。小屋の横に、荒れた花畑があるだろう。\n昔は花がいっぱいでね、みつばちも来てたんだ。\n花の種は 夕方のお店で買えるよ。……まあ、気が向いたらでいいけどね。")
 	if flower_stage == 1 and day >= bloom_day:
 		flower_stage = 2
 		event = true
@@ -1177,6 +1177,16 @@ func _show_message(who: String, text: String, button: String, cb: Callable, butt
 		_cb2 = cb2
 		msg_button2.pressed.connect(cb2)
 	msg_panel.visible = true
+	_place_msg.call_deferred()
+
+
+# メッセージ枠: 下の位置をそろえて、文章が長いときは上へのばす（画面からはみ出さないように）
+func _place_msg() -> void:
+	msg_panel.size = Vector2(660, 0)
+	msg_panel.reset_size()
+	var h: float = msg_panel.get_combined_minimum_size().y
+	msg_panel.size = Vector2(660, h)
+	msg_panel.position = Vector2(30, minf(760.0, 1240.0 - h))
 
 
 func _update_hud() -> void:

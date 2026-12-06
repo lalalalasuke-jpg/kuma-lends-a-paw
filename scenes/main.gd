@@ -36,6 +36,17 @@ const WORK_TIME := 0.45             # お世話にかかる時間
 const PICK_TIME := 0.25             # 道具をとる時間
 const QUEUE_MAX := 6
 const CS := 1.6                     # にわとりの大きさ
+# とくに何もない朝の、コマさんのひとこと
+const MORNING := {
+	3: "きのうの卵、ポン吉の孫が
+『喫茶店で いいにおいがしてた』って 手紙をよこしたよ。",
+	4: "……あんた、帽子、ほんとに汚さないね。たいしたもんだ。",
+	5: "ポン吉のやつ、若いころは ここで毎日
+バケツを ひっくり返してたんだよ。
+あんたのほうが よっぽど手ぎわがいい。",
+	6: "この子たち、あんたの足音を覚えたみたいだね。
+朝から そわそわしてるよ。",
+}
 const CHICKEN_NAMES := ["こっこ", "ぴよこ", "けっこー"]
 const COW_NAME := "モカ"            # 仮の名前
 const PRICE := {"egg": {1: 20, 2: 35, 3: 60}, "milk": {1: 40, 2: 70, 3: 120}, "honey": {1: 60, 2: 100, 3: 160}}
@@ -110,6 +121,8 @@ var result_panel: PanelContainer
 var result_label: Label
 var result_button: Button
 var shop_box: VBoxContainer
+var story_layer: CanvasLayer   # お話（喫茶店・牧場に着く・お披露目会）
+var story: Control
 
 
 func _ready() -> void:
@@ -145,7 +158,28 @@ func _ready() -> void:
 	for id in STATIONS:
 		stations[id] = {"id": id, "pos": STATIONS[id]}
 	_build_ui()
-	_show_message("うまのおばあちゃん", "おはよう、ららすけさん。今日から一週間、よろしくね。\nまずは にわとりたちの お世話から たのむよ。\nごはんは えさ箱、お水は 水おけで とってから、\nその子をタップしておやり。なでるのは 手ぶらでね。\nおとしものは ほうきを持って タップだよ。", "お世話をはじめる", _start_day)
+	story_layer = CanvasLayer.new()
+	story_layer.layer = 20
+	add_child(story_layer)
+	story = Control.new()
+	story.set_script(load("res://scenes/story.gd"))
+	story_layer.add_child(story)
+	_play_story("start", {}, _day1_message)
+
+
+# お話を流して、終わったら cb をよぶ
+func _play_story(label: String, fl: Dictionary, cb: Callable) -> void:
+	mode = "story"
+	running = false
+	story_layer.visible = true
+	story.play(label, fl)
+	await story.done
+	story_layer.visible = false
+	cb.call()
+
+
+func _day1_message() -> void:
+	_show_message("コマ", "ごはんは えさ箱、お水は 水おけで とってから、\nその子をタップしておやり。なでるのは 手ぶらでね。\nおとしものは ほうきを持って タップだよ。\n\nお日さまが しずむまでが 1日だよ。", "お世話をはじめる", _start_day)
 
 
 func _make(kind: String, name: String, pos: Vector2, active: bool) -> Dictionary:
@@ -239,8 +273,8 @@ func _show_result() -> void:
 		lines.append("\nなかよしになると、★3 を出してくれるよ")
 	if day >= LAST_DAY:
 		all_three_last = all_three
-		lines.append("\n" + _ending_text())
-		result_button.text = "はじめから（試作）"
+		lines.append("\n一週間の お手伝い、おつかれさま！")
+		result_button.text = "お披露目会へ"
 	result_label.text = "\n".join(lines)
 	_refresh_shop()
 	result_panel.visible = true
@@ -252,43 +286,66 @@ func _line(lines: Array, label: String, item: String, stars: int) -> int:
 	return price
 
 
-func _ending_text() -> String:
+func _ending_id() -> String:
 	if hive_stage == 3 and all_three_last and bees_day < LAST_DAY:
-		return "【ハッピーエンド】特製はちみつパンケーキで、お披露目会は大にぎわい！"
+		return "happy"
 	if hive_stage == 3:
-		return "【グッドエンド】はちみつパンケーキで、お披露目会はにぎやかに！"
-	return "【ノーマルエンド】パンケーキで、お披露目会をひらけたよ"
+		return "good"
+	return "normal"
+
+
+func _ending_text() -> String:
+	match _ending_id():
+		"happy":
+			return "【ハッピーエンド】\n特製はちみつパンケーキで、お披露目会は大にぎわい！"
+		"good":
+			return "【グッドエンド】\nはちみつパンケーキで、お披露目会はにぎやかに！"
+	return "【ノーマルエンド】\nふわふわパンケーキで、お披露目会をひらけたよ"
 
 
 func _next_day() -> void:
 	result_panel.visible = false
 	if day >= LAST_DAY:
-		get_tree().reload_current_scene()
+		var fl := {}
+		if _ending_id() == "happy":
+			fl["ending_happy"] = 1
+		elif _ending_id() == "good":
+			fl["ending_good"] = 1
+		_play_story("ending", fl, func():
+			_show_message("", _ending_text() + "\n\nあそんでくれて、ありがとう！", "はじめから", func(): get_tree().reload_current_scene()))
 		return
 	day += 1
 	clock = 0.0  # 朝の景色にもどす
 	var lines := ["%d日目の朝だよ。" % day]
+	var event := false
 	if day == 2:
 		cow.active = true
-		lines.append("今日から 牛の%sの お世話も たのむよ。\nほし草と お水、それに ブラシで ブラッシングしてやっておくれ。" % COW_NAME)
+		event = true
+		lines.append("今日から 牛の%sも 頼むよ。うちの看板娘さ。\nほし草と お水と、ブラシ。\n……あの子の おとしものは大きいからね、ほうきの出番が増えるよ。" % COW_NAME)
 	if hint_ready and not hint_given:
 		hint_given = true
-		lines.append("あんたが よく お世話してくれるから、みんな いい顔してるねぇ。\n……昔はね、柵の上のほうに 花畑があって、みつばちも よく来てたもんさ。\n花の種は 夕方のお店に 置いておくよ。")
+		event = true
+		lines.append("……ほう。きのうの、ひさしぶりに見る いい出来だったよ。\nこの子たち、あんたに なついたね。\nそうだ、ららすけ。柵の上のほうに、荒れた花畑があるだろう。\n昔は花がいっぱいでね、みつばちも来てたんだ。\n花の種は 夕方のお店で買えるよ。……まあ、気が向いたらでいいけどね。")
 	if flower_stage == 1 and day >= bloom_day:
 		flower_stage = 2
-		lines.append("花畑の花が 咲いたよ！")
+		event = true
+		lines.append("……おやまあ。花畑、ほんとうに咲かせたんだね。")
 	elif flower_stage == 1:
+		event = true
 		lines.append("花畑に 芽が出たよ。お水を 忘れずにね。")
 	if hive_stage == 3 and bees_day == day - 1:
-		lines.append("みつばちたちが 花のまわりを 飛んでるよ。\nときどき 巣箱の様子を 見てやっておくれ（手ぶらでね）。")
+		event = true
+		lines.append("みつばちたち、ちゃんと居ついたよ。\n……花畑にみつばち。何年ぶりだろうね。\n巣箱は ときどき様子を見てやっておくれ（手ぶらでね）。\n花の水やりも 忘れずにね。")
 	if day == LAST_DAY:
-		lines.append("今日で お手伝いも 最後の日だね。")
+		lines.append("今日で最後だね。……さあさあ、しんみりしてる ひまはないよ。\n最後まで 頼んだからね。")
+	elif not event and MORNING.has(day):
+		lines.append(MORNING[day])
 	if flower_stage == 2 and hive_stage == 0:
-		lines.append("巣箱を作ってみるかい？ 材料は %dG だよ。\n作ったら、お世話の合間に 組み立てておくれ（手ぶらでタップ）。" % HIVE_COST)
-		_show_message("うまのおばあちゃん", "\n".join(lines), "巣箱を作る（%dG）" % HIVE_COST, _build_hive, "今日はやめておく", _start_day)
+		lines.append("これだけ咲いてりゃ、みつばちが来るかもしれない。\n巣箱を作ってみるかい？ 材料は %dG だよ。\n作ったら、お世話の合間に 組み立てておくれ（手ぶらでタップ）。" % HIVE_COST)
+		_show_message("コマ", "\n".join(lines), "巣箱を作る（%dG）" % HIVE_COST, _build_hive, "今日はやめておく", _start_day)
 		msg_button.disabled = money < HIVE_COST
 		return
-	_show_message("うまのおばあちゃん", "\n".join(lines), "お世話をはじめる", _start_day)
+	_show_message("コマ", "\n".join(lines), "お世話をはじめる", _start_day)
 
 
 func _build_hive() -> void:
@@ -311,7 +368,7 @@ func _start_swarm() -> void:
 	uses = 0
 	player.speed = 170.0
 	player.position = SWARM_START + Vector2(90, -60)
-	_show_message("うまのおばあちゃん", "おや、ぶーんって 音がするね……\n迷子のみつばちの群れだよ！\nお花を持って、巣箱まで 案内してやっておくれ。\n急ぐと はぐれちゃうから、ゆっくりね。", "案内する", func(): msg_panel.visible = false; running = true)
+	_show_message("コマ", "おや、ぶーんって 音がするね……\n迷子のみつばちの群れだよ！\nお花を持って、巣箱まで 案内してやっておくれ。\n急ぐと はぐれちゃうから、ゆっくりね。", "案内する", func(): msg_panel.visible = false; running = true)
 
 
 func _update_swarm(delta: float) -> void:
@@ -340,7 +397,7 @@ func _update_swarm(delta: float) -> void:
 		holding = ""
 		hud_tip.text = ""
 		player.speed = 420.0
-		_show_message("うまのおばあちゃん", "みつばちたちが 巣箱に 入っていったよ！\nよくやったねぇ。明日から はちみつが とれるよ。", "夕方の出荷へ", func(): msg_panel.visible = false; _show_result())
+		_show_message("コマ", "みつばちたちが 巣箱に 入っていったよ！\nよくやったねぇ。明日から はちみつが とれるよ。", "夕方の出荷へ", func(): msg_panel.visible = false; _show_result())
 
 
 # ---------- 毎フレーム ----------

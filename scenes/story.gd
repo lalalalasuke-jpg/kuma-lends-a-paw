@@ -35,11 +35,59 @@ var name_label: Label
 var text_label: Label
 var next_mark: Label
 var choice_box: VBoxContainer
+var title_start: Button  # タイトルの「はじめる」（テストから押す用）
 
 
 func _ready() -> void:
 	_parse()
 	_build_ui()
+
+
+# タイトル画面（はじめる・ことばの切り替え）。はじめるを押したら cb をよぶ
+func show_title(cb: Callable) -> void:
+	visible = true
+	mode = "title"
+	var old := get_node_or_null("Title")
+	if old:
+		old.queue_free()
+	var root := Control.new()
+	root.name = "Title"
+	root.size = Vector2(W, 1280)
+	add_child(root)
+	var bg := TextureRect.new()
+	bg.texture = _tex("res://art/pic/ranch_friends.jpg")
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.size = Vector2(W, 1280)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bg)
+	var plate := Panel.new()
+	plate.position = Vector2(40, 170)
+	plate.size = Vector2(W - 80, 300)
+	var st := _box(Color(1, 0.98, 0.94, 0.93), BROWN)
+	st.set_border_width_all(5)
+	plate.add_theme_stylebox_override("panel", st)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(plate)
+	var title := _label(Tr.t("くま紳士の
+牧場おてつだい"), 64 if Tr.lang == "ja" else 50, BROWN)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.size = plate.size
+	plate.add_child(title)
+	var start := _button(Tr.t("はじめる"), 36)
+	start.position = Vector2(160, 900)
+	start.size = Vector2(W - 320, 96)
+	start.pressed.connect(func(): root.queue_free(); cb.call())
+	title_start = start
+	root.add_child(start)
+	var lang := _button("English" if Tr.lang == "ja" else "日本語", 26)
+	lang.position = Vector2(230, 1020)
+	lang.size = Vector2(W - 460, 70)
+	lang.pressed.connect(func():
+		Tr.lang = "en" if Tr.lang == "ja" else "ja"
+		show_title(cb))
+	root.add_child(lang)
 
 
 func play(label: String, fl := {}) -> void:
@@ -261,7 +309,7 @@ func _set_bg(a: String) -> void:
 		ph.gradient.set_color(1, Color("9cc76a"))
 		ph.fill_to = Vector2(0, 1)
 		bg_rect.texture = ph
-	place_label.text = PLACE.get(name, "")
+	place_label.text = Tr.t(PLACE.get(name, ""))
 
 
 func _set_chars(a: String) -> void:
@@ -344,8 +392,8 @@ func _set_pic(a: String) -> void:
 
 func _show_line(who: String, text: String) -> void:
 	mode = "say"
-	name_label.text = who
-	text_label.text = text.replace("\\n", "\n")
+	name_label.text = Tr.t(who)
+	text_label.text = Tr.t(text).replace("\\n", "\n")
 	text_label.visible_characters = 0
 	next_mark.hide()
 	typing = true
@@ -370,7 +418,7 @@ func _show_choices(opts: Array) -> void:
 	_finish_typing()
 	next_mark.hide()
 	for o in opts:
-		var b := _button(o.text, 25)
+		var b := _button(Tr.t(o.text), 25)
 		b.custom_minimum_size = Vector2(W - 32, 64)
 		b.pressed.connect(func(): _jump(o.to); _step())
 		choice_box.add_child(b)

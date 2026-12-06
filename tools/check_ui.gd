@@ -1,6 +1,6 @@
 extends SceneTree
 # 見切れチェック: お話の全セリフ・選択肢、朝のメッセージの組み合わせ、夕方の結果＋ショップ
-#   godot --path . --resolution 720x1280 --script tools/check_ui.gd
+#   godot --path . --resolution 720x1280 --script tools/check_ui.gd [-- en]   （en で英語版をチェック）
 # 「NG」と出たものがはみ出し。いちばん長いものは build/shots/ui_*.png に撮る
 
 var m
@@ -29,6 +29,11 @@ func _initialize() -> void:
 	m = load("res://scenes/main.tscn").instantiate()
 	root.add_child(m)
 	await frames()
+	var lang := "en" if "en" in OS.get_cmdline_user_args() else "ja"
+	Tr.lang = lang
+	m.story.show_title(func(): pass)
+	await shot("title_" + lang)
+	m.story.title_start.pressed.emit()
 
 	# ---- お話: 全セリフ
 	var st = m.story
@@ -38,7 +43,8 @@ func _initialize() -> void:
 	for op in st.ops:
 		if op.t != "say":
 			continue
-		lab.text = op.text
+		lab.text = Tr.t(op.text)
+		Tr.t(op.who)
 		lab.visible_characters = -1
 		await process_frame
 		var lines := lab.get_line_count()
@@ -72,7 +78,7 @@ func _initialize() -> void:
 	st._clear_choices()
 	st._show_line("コマ", longest)
 	st._finish_typing()
-	await shot("story_longest")
+	await shot("story_longest_" + lang)
 	m.story_layer.visible = false
 
 	# ---- 朝のメッセージ
@@ -109,7 +115,7 @@ func _initialize() -> void:
 			tallest = k
 	print("メッセージ: %d 種を確認、いちばん高いのは %s（%d px）" % [cases.size(), tallest, tallest_h])
 	cases[tallest].call()
-	await shot("msg_tallest")
+	await shot("msg_tallest_" + lang)
 	m.msg_panel.visible = false
 
 	# ---- 夕方の結果＋ショップ（いちばん長いとき）
@@ -131,14 +137,18 @@ func _initialize() -> void:
 	await frames(6)
 	check_rect("結果＋ショップ", m.result_panel.get_global_rect())
 	print("結果の枠: ", m.result_panel.get_global_rect())
-	await shot("result_longest")
+	await shot("result_longest_" + lang)
 	# 最後の日（お披露目会へ）
 	m.result_panel.visible = false
 	m.day = m.LAST_DAY
 	m._show_result()
 	await frames(6)
 	check_rect("最後の日の結果", m.result_panel.get_global_rect())
-	await shot("result_last")
+	await shot("result_last_" + lang)
 
-	print("== 見切れ NG: %d ==" % ng)
+	if lang == "en":
+		for k in Tr.missing:
+			print("英訳がない: ", k.c_escape())
+		print("英訳がない文: %d" % Tr.missing.size())
+	print("== [%s] 見切れ NG: %d ==" % [lang, ng])
 	quit()

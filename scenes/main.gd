@@ -169,7 +169,8 @@ func _ready() -> void:
 	story = Control.new()
 	story.set_script(load("res://scenes/story.gd"))
 	story_layer.add_child(story)
-	_play_story("start", {}, _day1_message)
+	Tr.lang = "ja" if OS.get_locale_language() == "ja" else "en"
+	story.show_title(func(): _play_story("start", {}, _day1_message))
 
 
 # お話を流して、終わったら cb をよぶ
@@ -184,7 +185,7 @@ func _play_story(label: String, fl: Dictionary, cb: Callable) -> void:
 
 
 func _day1_message() -> void:
-	_show_message("コマ", "ごはんは えさ箱、お水は 水おけで とってから、\nその子をタップしておやり。なでるのは 手ぶらでね。\nおとしものは ほうきを持って タップだよ。\n\nお日さまが しずむまでが 1日だよ。", "お世話をはじめる", _start_day)
+	_show_message("コマ", Tr.t("ごはんは えさ箱、お水は 水おけで とってから、\nその子をタップしておやり。なでるのは 手ぶらでね。\nおとしものは ほうきを持って タップだよ。\n\nお日さまが しずむまでが 1日だよ。"), Tr.t("お世話をはじめる"), _start_day)
 
 
 func _make(kind: String, name: String, pos: Vector2, active: bool) -> Dictionary:
@@ -239,7 +240,7 @@ func _end_day() -> void:
 
 func _show_result() -> void:
 	mode = "care"
-	var lines := ["%d日目 おつかれさま！\n" % day]
+	var lines := [Tr.t("%d日目 おつかれさま！\n") % day]
 	var total := 0
 	var all_three := true
 	var any_three := false
@@ -251,10 +252,10 @@ func _show_result() -> void:
 		if avg >= 78 and b.friend >= 1:
 			stars = 3
 		var item := "egg" if b.kind == "chicken" else "milk"
-		total += _line(lines, "%s の%s" % [b.name, PRODUCT_NAMES[item]], item, stars)
+		total += _line(lines, Tr.t("%s の%s") % [Tr.t(b.name), Tr.t(PRODUCT_NAMES[item])], item, stars)
 		if avg >= 60 and b.friend < 3:
 			b.friend += 1
-			lines[-1] += "  なかよし UP！"
+			lines[-1] += Tr.t("  なかよし UP！")
 		if stars == 3:
 			any_three = true
 		else:
@@ -267,19 +268,21 @@ func _show_result() -> void:
 			stars = 2
 		if avg >= 78:
 			stars = 3
-		total += _line(lines, "はちみつ", "honey", stars)
+		total += _line(lines, Tr.t("はちみつ"), "honey", stars)
 		if stars != 3:
 			all_three = false
 	money += total
-	lines.append("\n喫茶店へ出荷: %dG" % total)
+	lines.append(Tr.t("\n喫茶店へ出荷: %dG") % total)
 	if any_three and not hint_given:
 		hint_ready = true
 	if day == 1:
-		lines.append("\nなかよしになると、★3 を出してくれるよ")
+		lines.append(Tr.t("\nなかよしになると、★3 を出してくれるよ"))
 	if day >= LAST_DAY:
 		all_three_last = all_three
-		lines.append("\n一週間の お手伝い、おつかれさま！")
-		result_button.text = "お披露目会へ"
+		lines.append(Tr.t("\n一週間の お手伝い、おつかれさま！"))
+		result_button.text = Tr.t("お披露目会へ")
+	if day < LAST_DAY:
+		result_button.text = Tr.t("つぎの日へ")
 	result_label.text = "\n".join(lines)
 	_refresh_shop()
 	result_panel.visible = true
@@ -317,40 +320,40 @@ func _next_day() -> void:
 		elif _ending_id() == "good":
 			fl["ending_good"] = 1
 		_play_story("ending", fl, func():
-			_show_message("", _ending_text() + "\n\nあそんでくれて、ありがとう！", "はじめから", func(): get_tree().reload_current_scene()))
+			_show_message("", Tr.t(_ending_text()) + Tr.t("\n\nあそんでくれて、ありがとう！"), Tr.t("はじめから"), func(): get_tree().reload_current_scene()))
 		return
 	day += 1
 	clock = 0.0  # 朝の景色にもどす
-	var lines := ["%d日目の朝だよ。" % day]
+	var lines := [Tr.t("%d日目の朝だよ。") % day]
 	var event := false
 	if day == 2:
 		cow.active = true
 		event = true
-		lines.append("今日から 牛の%sも 頼むよ。うちの看板娘さ。\nほし草と お水と、ブラシ。\n……あの子の おとしものは大きいからね、ほうきの出番が増えるよ。" % COW_NAME)
+		lines.append(Tr.t("今日から 牛の%sも 頼むよ。うちの看板娘さ。\nほし草と お水と、ブラシ。\n……あの子の おとしものは大きいからね、ほうきの出番が増えるよ。") % Tr.t(COW_NAME))
 	if hint_ready and not hint_given:
 		hint_given = true
 		event = true
-		lines.append("……ほう。きのうの卵とミルク、ひさしぶりに見る いい出来だったよ。\nこの子たち、あんたに なついたね。\nそうだ、ららすけ。小屋の横に、荒れた花畑があるだろう。\n昔は花がいっぱいでね、みつばちも来てたんだ。\n花の種は 夕方のお店で買えるよ。……まあ、気が向いたらでいいけどね。")
+		lines.append(Tr.t("……ほう。きのうの卵とミルク、ひさしぶりに見る いい出来だったよ。\nこの子たち、あんたに なついたね。\nそうだ、ららすけ。小屋の横に、荒れた花畑があるだろう。\n昔は花がいっぱいでね、みつばちも来てたんだ。\n花の種は 夕方のお店で買えるよ。……まあ、気が向いたらでいいけどね。"))
 	if flower_stage == 1 and day >= bloom_day:
 		flower_stage = 2
 		event = true
-		lines.append("……おやまあ。花畑、ほんとうに咲かせたんだね。")
+		lines.append(Tr.t("……おやまあ。花畑、ほんとうに咲かせたんだね。"))
 	elif flower_stage == 1:
 		event = true
-		lines.append("花畑に 芽が出たよ。お水を 忘れずにね。")
+		lines.append(Tr.t("花畑に 芽が出たよ。お水を 忘れずにね。"))
 	if hive_stage == 3 and bees_day == day - 1:
 		event = true
-		lines.append("みつばちたち、ちゃんと居ついたよ。\n……花畑にみつばち。何年ぶりだろうね。\n巣箱は ときどき様子を見てやっておくれ（手ぶらでね）。\n花の水やりも 忘れずにね。")
+		lines.append(Tr.t("みつばちたち、ちゃんと居ついたよ。\n……花畑にみつばち。何年ぶりだろうね。\n巣箱は ときどき様子を見てやっておくれ（手ぶらでね）。\n花の水やりも 忘れずにね。"))
 	if day == LAST_DAY:
-		lines.append("今日で最後だね。……さあさあ、しんみりしてる ひまはないよ。\n最後まで 頼んだからね。")
+		lines.append(Tr.t("今日で最後だね。……さあさあ、しんみりしてる ひまはないよ。\n最後まで 頼んだからね。"))
 	elif not event and MORNING.has(day):
-		lines.append(MORNING[day])
+		lines.append(Tr.t(MORNING[day]))
 	if flower_stage == 2 and hive_stage == 0:
-		lines.append("これだけ咲いてりゃ、みつばちが来るかもしれない。\n巣箱を作ってみるかい？ 材料は %dG だよ。\n作ったら、お世話の合間に 組み立てておくれ（手ぶらでタップ）。" % HIVE_COST)
-		_show_message("コマ", "\n".join(lines), "巣箱を作る（%dG）" % HIVE_COST, _build_hive, "今日はやめておく", _start_day)
+		lines.append(Tr.t("これだけ咲いてりゃ、みつばちが来るかもしれない。\n巣箱を作ってみるかい？ 材料は %dG だよ。\n作ったら、お世話の合間に 組み立てておくれ（手ぶらでタップ）。") % HIVE_COST)
+		_show_message("コマ", "\n".join(lines), Tr.t("巣箱を作る（%dG）") % HIVE_COST, _build_hive, Tr.t("今日はやめておく"), _start_day)
 		msg_button.disabled = money < HIVE_COST
 		return
-	_show_message("コマ", "\n".join(lines), "お世話をはじめる", _start_day)
+	_show_message("コマ", "\n".join(lines), Tr.t("お世話をはじめる"), _start_day)
 
 
 func _build_hive() -> void:
@@ -373,7 +376,7 @@ func _start_swarm() -> void:
 	uses = 0
 	player.speed = 170.0
 	player.position = SWARM_START + Vector2(90, -60)
-	_show_message("コマ", "おや、ぶーんって 音がするね……\n迷子のみつばちの群れだよ！\nお花を持って、巣箱まで 案内してやっておくれ。\n急ぐと はぐれちゃうから、ゆっくりね。", "案内する", func(): msg_panel.visible = false; running = true)
+	_show_message("コマ", Tr.t("おや、ぶーんって 音がするね……\n迷子のみつばちの群れだよ！\nお花を持って、巣箱まで 案内してやっておくれ。\n急ぐと はぐれちゃうから、ゆっくりね。"), Tr.t("案内する"), func(): msg_panel.visible = false; running = true)
 
 
 func _update_swarm(delta: float) -> void:
@@ -383,18 +386,18 @@ func _update_swarm(delta: float) -> void:
 	var dist := swarm_pos.distance_to(lead)
 	if detour > 0:
 		detour -= delta
-		hud_tip.text = "野の花に 寄り道中……ちょっと待とう"
+		hud_tip.text = Tr.t("野の花に 寄り道中……ちょっと待とう")
 	elif dist < 240:
 		swarm_lost = false
 		swarm_pos = swarm_pos.move_toward(lead, 120 * delta)
-		hud_tip.text = "お花を見せながら、ゆっくり 巣箱まで"
+		hud_tip.text = Tr.t("お花を見せながら、ゆっくり 巣箱まで")
 		for i in WILD_FLOWERS.size():
 			if wild_cool[i] <= 0 and swarm_pos.distance_to(WILD_FLOWERS[i]) < 70:
 				detour = 2.5
 				wild_cool[i] = 8.0
 	else:
 		swarm_lost = true
-		hud_tip.text = "はなれすぎちゃった……群れのそばに もどろう"
+		hud_tip.text = Tr.t("はなれすぎちゃった……群れのそばに もどろう")
 	if swarm_pos.distance_to(HIVE_POS + Vector2(0, -20)) < 80:
 		running = false
 		hive_stage = 3
@@ -402,7 +405,7 @@ func _update_swarm(delta: float) -> void:
 		holding = ""
 		hud_tip.text = ""
 		player.speed = 420.0
-		_show_message("コマ", "みつばちたちが 巣箱に 入っていったよ！\nよくやったねぇ。明日から はちみつが とれるよ。", "夕方の出荷へ", func(): msg_panel.visible = false; _show_result())
+		_show_message("コマ", Tr.t("みつばちたちが 巣箱に 入っていったよ！\nよくやったねぇ。明日から はちみつが とれるよ。"), Tr.t("夕方の出荷へ"), func(): msg_panel.visible = false; _show_result())
 
 
 # ---------- 毎フレーム ----------
@@ -796,7 +799,7 @@ func _flowerbed(w: Node2D) -> void:
 					w.draw_circle(top + Vector2.from_angle(TAU * k / 5.0) * 7, 6, cols[i % cols.size()])
 				w.draw_circle(top, 4, Color(0.95, 0.7, 0.2))
 	if flower_stage == 0:
-		w.draw_string(FONT, r.position + Vector2(0, -8), "荒れた花畑", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 20, INK)
+		w.draw_string(FONT, r.position + Vector2(0, -8), Tr.t("荒れた花畑"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 20, INK)
 	if flower.active:
 		_mood_bar(w, flower, FLOWER_POS + Vector2(0, 52))
 
@@ -815,7 +818,7 @@ func _hive(w: Node2D) -> void:
 		w.draw_colored_polygon(PackedVector2Array([p + Vector2(-42, -14 - HIVE_STEPS * 18), p + Vector2(0, -40 - HIVE_STEPS * 18), p + Vector2(42, -14 - HIVE_STEPS * 18)]), Color(0.6, 0.42, 0.25))
 		w.draw_rect(Rect2(p + Vector2(-8, -10), Vector2(16, 6)), INK)
 	if hive_stage == 1:
-		w.draw_string(FONT, p + Vector2(-60, 62), "組み立て %d/%d" % [hive_progress, HIVE_STEPS], HORIZONTAL_ALIGNMENT_CENTER, 120, 18, INK)
+		w.draw_string(FONT, p + Vector2(-60, 62), Tr.t("組み立て %d/%d") % [hive_progress, HIVE_STEPS], HORIZONTAL_ALIGNMENT_CENTER, 120, 18, INK)
 	if hive_stage == 3:
 		for k in 6:  # 飛びまわるみつばち
 			var a: float = hive.t * 2.0 + k * TAU / 6.0
@@ -867,7 +870,7 @@ func _chicken(w: Node2D, c: Dictionary) -> void:
 	w.draw_circle(h + Vector2(f * 5, -3), 2.6, INK)
 	w.draw_circle(h + Vector2(f * 8, 9), 3.5, Color(0.95, 0.35, 0.35))
 	w.draw_set_transform(Vector2.ZERO)
-	w.draw_string(FONT, c.pos + Vector2(-50, 34 * CS + 24), c.name, HORIZONTAL_ALIGNMENT_CENTER, 100, 20, INK)
+	w.draw_string(FONT, c.pos + Vector2(-50, 34 * CS + 24), Tr.t(c.name), HORIZONTAL_ALIGNMENT_CENTER, 100, 20, INK)
 
 
 func _cow(w: Node2D, c: Dictionary) -> void:
@@ -899,7 +902,7 @@ func _cow(w: Node2D, c: Dictionary) -> void:
 	w.draw_line(h + Vector2(-f * 26, 14), h + Vector2(f * 2, 22), Color(0.45, 0.3, 0.2), 4)
 	w.draw_circle(bell, 7, INK)
 	w.draw_circle(bell, 5.5, Color(0.95, 0.78, 0.3))
-	w.draw_string(FONT, p + Vector2(-50, 92), c.name, HORIZONTAL_ALIGNMENT_CENTER, 100, 20, INK)
+	w.draw_string(FONT, p + Vector2(-50, 92), Tr.t(c.name), HORIZONTAL_ALIGNMENT_CENTER, 100, 20, INK)
 
 
 func _mood_bar(w: Node2D, b: Dictionary, at: Vector2) -> void:
@@ -1040,7 +1043,7 @@ func _station_feed(w: Node2D, p: Vector2) -> void:
 	w.draw_rect(Rect2(p + Vector2(-40, -30), Vector2(80, 50)), INK, false, 3)
 	for k in 8:
 		w.draw_circle(p + Vector2(-30 + k * 8.5, -30 - (k % 2) * 4), 5, Color(0.95, 0.8, 0.35))
-	w.draw_string(FONT, p + Vector2(-46, 50), "えさ箱", HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
+	w.draw_string(FONT, p + Vector2(-46, 50), Tr.t("えさ箱"), HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
 
 
 func _station_hay(w: Node2D, p: Vector2) -> void:
@@ -1048,14 +1051,14 @@ func _station_hay(w: Node2D, p: Vector2) -> void:
 	_ellipse(w, p + Vector2(0, -8), Vector2(43, 27), Color(0.92, 0.8, 0.4))
 	for k in 6:
 		w.draw_line(p + Vector2(-30 + k * 12, 14), p + Vector2(-24 + k * 10, -30), Color(0.8, 0.66, 0.3), 2)
-	w.draw_string(FONT, p + Vector2(-46, 50), "ほし草", HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
+	w.draw_string(FONT, p + Vector2(-46, 50), Tr.t("ほし草"), HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
 
 
 func _station_water(w: Node2D, p: Vector2) -> void:
 	_ellipse(w, p + Vector2(0, -6), Vector2(52, 26), INK)
 	_ellipse(w, p + Vector2(0, -6), Vector2(49, 23), Color(0.55, 0.55, 0.6))
 	_ellipse(w, p + Vector2(0, -10), Vector2(40, 15), Color(0.45, 0.72, 0.95))
-	w.draw_string(FONT, p + Vector2(-46, 48), "水おけ", HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
+	w.draw_string(FONT, p + Vector2(-46, 48), Tr.t("水おけ"), HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
 
 
 func _station_brush(w: Node2D, p: Vector2, here: bool) -> void:
@@ -1063,7 +1066,7 @@ func _station_brush(w: Node2D, p: Vector2, here: bool) -> void:
 	w.draw_rect(Rect2(p + Vector2(-36, -10), Vector2(72, 24)), INK, false, 2)
 	if here:
 		_icon(w, "brush", p + Vector2(0, -30), 1.5)
-	w.draw_string(FONT, p + Vector2(-46, 50), "ブラシ", HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
+	w.draw_string(FONT, p + Vector2(-46, 50), Tr.t("ブラシ"), HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
 
 
 func _station_broom(w: Node2D, p: Vector2, here: bool) -> void:
@@ -1071,7 +1074,7 @@ func _station_broom(w: Node2D, p: Vector2, here: bool) -> void:
 	w.draw_rect(Rect2(p + Vector2(-36, -10), Vector2(72, 24)), INK, false, 2)
 	if here:
 		_broom_icon(w, p + Vector2(0, -40), 1.6)
-	w.draw_string(FONT, p + Vector2(-46, 50), "ほうき", HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
+	w.draw_string(FONT, p + Vector2(-46, 50), Tr.t("ほうき"), HORIZONTAL_ALIGNMENT_CENTER, 92, 20, INK)
 
 
 func _broom_icon(o: Node2D, p: Vector2, s: float) -> void:
@@ -1162,7 +1165,7 @@ var _cb1: Callable
 var _cb2: Callable
 
 func _show_message(who: String, text: String, button: String, cb: Callable, button2 := "", cb2 := Callable()) -> void:
-	msg_label.text = "%s\n%s" % [who, text]
+	msg_label.text = "%s\n%s" % [Tr.t(who), text]
 	msg_button.text = button
 	msg_button.disabled = false
 	if _cb1.is_valid() and msg_button.pressed.is_connected(_cb1):
@@ -1193,9 +1196,9 @@ func _update_hud() -> void:
 	var minutes := int(clock / DAY_SECONDS * (END_HOUR - START_HOUR) * 60)
 	var hh := START_HOUR + minutes / 60
 	var mm := (minutes % 60) / 10 * 10
-	hud_day.text = "%d日目  %d:%02d" % [day, hh, mm]
+	hud_day.text = Tr.t("%d日目  %d:%02d") % [day, hh, mm]
 	hud_money.text = "%dG" % money
-	hud_hand.text = "手: %s" % ITEM_NAMES[holding] + ("×%d" % uses if uses > 1 else "")
+	hud_hand.text = Tr.t("手: %s") % Tr.t(ITEM_NAMES[holding]) + ("×%d" % uses if uses > 1 else "")
 	if mode != "swarm":
 		hud_tip.text = ""
 
@@ -1224,7 +1227,7 @@ func _refresh_shop() -> void:
 	if day >= LAST_DAY:
 		return
 	var head := Label.new()
-	head.text = "お買い物（所持金 %dG）" % money
+	head.text = Tr.t("お買い物（所持金 %dG）") % money
 	head.add_theme_font_size_override("font_size", 24)
 	head.add_theme_color_override("font_color", Color(0.25, 0.18, 0.12))
 	shop_box.add_child(head)
@@ -1232,10 +1235,10 @@ func _refresh_shop() -> void:
 	var have := []
 	for id in SHOP:
 		if owned.has(id):
-			have.append(SHOP[id].name)
+			have.append(Tr.t(SHOP[id].name))
 	if not have.is_empty():
 		var lb := Label.new()
-		lb.text = "持ってる道具: " + "・".join(have)
+		lb.text = Tr.t("持ってる道具: ") + Tr.t("・").join(have)
 		lb.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		lb.custom_minimum_size = Vector2(560, 0)
 		lb.add_theme_font_size_override("font_size", 20)
@@ -1249,7 +1252,7 @@ func _refresh_shop() -> void:
 		b.add_theme_font_size_override("font_size", 20)
 		b.custom_minimum_size = Vector2(560, 54)
 		b.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-		b.text = "%s  %dG\n%s" % [it.name, it.price, it.desc]
+		b.text = Tr.t("%s  %dG\n%s") % [Tr.t(it.name), it.price, Tr.t(it.desc)]
 		b.disabled = money < it.price
 		b.pressed.connect(_buy.bind(id))
 		shop_box.add_child(b)
@@ -1286,7 +1289,7 @@ func _container(w: Node2D, p: Vector2, b: Dictionary, fill: Color) -> void:
 	if b.need == "":
 		for k in 7:
 			w.draw_circle(p + Vector2(-33 + k * 11, -20 - (k % 2) * 4), 6, fill)
-	w.draw_string(FONT, p + Vector2(-60, 36), b.name, HORIZONTAL_ALIGNMENT_CENTER, 120, 18, INK)
+	w.draw_string(FONT, p + Vector2(-60, 36), Tr.t(b.name), HORIZONTAL_ALIGNMENT_CENTER, 120, 18, INK)
 
 
 # 花畑を植えたら（みつばちルート）待ってくれる時間を少し長く

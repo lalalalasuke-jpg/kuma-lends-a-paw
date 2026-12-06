@@ -33,6 +33,7 @@ func _initialize() -> void:
 	m = load("res://scenes/main.tscn").instantiate()
 	root.add_child(m)
 	await process_frame
+	m.story.title_start.pressed.emit()
 	await shot("1_cafe")
 	tap_until("そっか……", 40)
 	m.story._step()

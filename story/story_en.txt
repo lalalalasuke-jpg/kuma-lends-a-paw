@@ -1,0 +1,179 @@
+# 台本（story.txt）の英語版。ja: の行が台本の文とまったく同じなら、英語のときに en: の文が出る。
+# 台本の日本語を直したら、ここの ja: と en: も直すこと（直し忘れは tools/check_ui.gd が「英訳がない」と教えてくれる）。
+# ららすけ＝ていねいな英国紳士ふう（前作とそろえる）。コマさん＝ぶっきらぼうだけど面倒見のいい おばあちゃん。
+
+# ---- 話す人の名前
+ja: ららすけ
+en: Lalasuke
+ja: マスター
+en: Master
+ja: たぬき
+en: Tanuki
+ja: ポン吉
+en: Ponkichi
+ja: コマ
+en: Koma
+ja: うさぎ
+en: Bunny
+ja: きつね
+en: Fox
+ja: ふくろう
+en: Owl
+
+# ---- 1 はじまり（喫茶店）
+ja: お休みの朝。くま紳士ららすけは、いつもの喫茶店でモーニングの紅茶を楽しんでいた。
+en: A morning off. Lalasuke, the bear gentleman, was enjoying his morning tea at his favorite cafe.
+ja: うーん……
+en: Hmm...
+ja: （おや。マスターが、メニュー表をにらんで うなっておられる）
+en: (Oh my. The Master is glaring at the menu and groaning.)
+ja: 「どうかなさいましたか」と声をかける
+en: "Is something the matter?"
+ja: 紅茶のおかわりをたのむ
+en: Ask for another cup of tea
+ja: あ、おかわりだね。……はい、どうぞ
+en: Ah, another cup? ...Here you go.
+ja: ありがとうございます。……ふむ、今日も良い香りですな
+en: Thank you kindly. ...Hm, a lovely aroma as ever.
+ja: （……やはり、うなっておられる）
+en: (...Still groaning, I see.)
+ja: マスター、なにかお困りごとでも？
+en: Master, is something troubling you?
+ja: ああ、ららすけさん。実はね、新しいメニューを考えてるんだ
+en: Oh, Lalasuke. Well, I've been thinking about a new menu item.
+ja: ふわふわのパンケーキ。お茶会のとき、みんなが『また何か食べたい』って言ってくれたからね
+en: Fluffy pancakes. At the tea party, everyone said they'd love something new to eat.
+ja: それは楽しみですな！
+en: How delightful!
+ja: でもね、パンケーキは卵とミルクで味が決まるんだ。いつものお店のだと、どうもしっくりこなくて
+en: But pancakes are all about the eggs and milk. The ones from my usual shop just don't feel right.
+ja: 新鮮な卵とミルクがあればなあ……。でも、お店をあけて探しに行くわけにもいかないし
+en: If only I had fresh eggs and milk... But I can't leave the cafe to go looking.
+ja: マスター、こんにちはー！　あっ、くまさんもいる！
+en: Hi, Master! Oh, Mr. Bear's here too!
+ja: やあ、ららすけさん。今日は孫と、ひさしぶりにここの紅茶を飲みに来たんだ
+en: Hello, Lalasuke. My grandson and I came for a cup of tea here. It's been a while.
+ja: ねえねえ、なんの話？　新しいメニュー？　ケーキ？
+en: Hey, hey, what are you talking about? A new menu? Cake?
+ja: パンケーキだよ。でも、新鮮な卵とミルクが手に入らなくてね
+en: Pancakes. But I can't get fresh eggs and milk.
+ja: 卵とミルク……？　ふむ。それなら、心当たりがあるよ
+en: Eggs and milk...? Hm. I might know a place.
+ja: 丘の向こうに、昔なじみがやっている小さな牧場があってね。あそこの卵と牛乳は、そりゃあ格別なんだ
+en: An old friend of mine runs a little ranch over the hill. Her eggs and milk are something special.
+ja: ただ……最近は年のせいか、『手が足りなくて、町まで届けに行く余裕がない』とこぼしていたなあ
+en: Only... she's been grumbling lately that she's short of hands and can't spare the time to deliver to town.
+ja: そっか……。わたしが手伝いに行ければいいんだけど、お店があるからなあ
+en: I see... I'd go help her myself, but I can't leave the cafe.
+ja: 「では、わたくしがお手伝いに参りましょう」
+en: "Then allow me to lend a paw."
+ja: 「どのような牧場なのですかな」
+en: "What sort of ranch is it?"
+ja: にわとりと牛がいてね。コマという、うまのおばあさんが、ひとりで切り盛りしているんだ
+en: She keeps chickens and a cow. An old horse lady named Koma runs it all by herself.
+ja: 口は少々きびしいが、動物たちのことは誰よりも大事にしている。いい人だよ
+en: She has a sharp tongue, but nobody cares for animals more than she does. A good soul.
+ja: おじいちゃん、若いころ そこでよく怒られてたんでしょ？
+en: Grandpa, didn't you get scolded there all the time when you were young?
+ja: ……それは言わんでいい
+en: ...No need to bring that up.
+ja: ふふ。……では、わたくしがお手伝いに参りましょう
+en: Heh. ...Then allow me to lend a paw.
+ja: 紳士たるもの、おいしいパンケーキのためとあらば。お手伝いのかわりに、喫茶店へ卵とミルクを届けていただく……というのはいかがでしょう
+en: A gentleman can hardly refuse, when delicious pancakes are at stake. In return for my help, perhaps she might deliver eggs and milk to the cafe?
+ja: それはいい。あいつも喜ぶだろう。わたしから手紙を書いておくよ
+en: Splendid. She'll be glad of it. I'll write her a letter.
+ja: ほんとうかい？　ありがとう、ららすけさん！
+en: Really? Thank you, Lalasuke!
+ja: パンケーキができたら、お披露目会をひらくよ。いちばんに食べてもらわなくちゃね
+en: When the pancakes are ready, I'll hold a little unveiling party. You'll get the very first plate.
+ja: お披露目会！？　ぼくも行く！　ぜったい行く！
+en: A party!? I'm coming! I'm definitely coming!
+
+# ---- 牧場に着く
+ja: 丘をこえると、赤い屋根の小屋と、のんびりした牧場が見えてきた。
+en: Over the hill, a red-roofed cottage and a peaceful little ranch came into view.
+ja: ……あんたが、ポン吉の手紙にあった くまさんかい
+en: ...So you're the bear from Ponkichi's letter.
+ja: はい。ららすけと申します。一週間、お世話になります
+en: Indeed. My name is Lalasuke. I'll be in your care for the week.
+ja: ふうん。ずいぶん立派な帽子だね。汚れても知らないよ
+en: Hmph. Fancy hat. Don't blame me if it gets dirty.
+ja: ご心配なく。紳士たるもの、帽子は汚さず、仕事はきっちりと
+en: Fear not. A true gentleman keeps his hat clean and his work tidy.
+ja: ……ふん。口だけじゃないといいけどね
+en: ...Hmph. Let's hope that's not just talk.
+ja: あたしはコマ。一週間、しっかり働いてもらうからね
+en: I'm Koma. And you'll be working hard all week, mind you.
+ja: さあさあ、まずはにわとりからだよ。こっこ、ぴよこ、けっこー。この子たちが うちの自慢さ
+en: Come on, now, chickens first. Clucky, Peepy and Doodle. They're my pride and joy.
+ja: ごはんは えさ箱、お水は 水おけ。なでてほしい子は、手ぶらで行っておやり
+en: Feed's in the feed box, water's in the bucket. If one wants a pat, go with empty hands.
+ja: おとしものは ほうきで。……待たせると すねるからね。日がしずむまでに、しっかり頼んだよ
+en: Droppings go with the broom. ...Keep them waiting and they'll sulk. Look after them till sundown.
+
+# ---- 3 お披露目会
+ja: 一週間のお手伝いを終えた次の日曜日。喫茶店には、いつものみんなが集まっていた。
+en: The Sunday after a week of helping out. The usual friends had gathered at the cafe.
+ja: くまさん、おかえりー！　まっくろに日焼けした？
+en: Welcome back, Mr. Bear! Did you get a big suntan?
+ja: 紳士は日焼けもほどほどに、でございます
+en: A gentleman tans only in moderation, I assure you.
+ja: ははは。あいつに一週間しごかれて、帽子が無事とはたいしたもんだ
+en: Ha ha. A whole week of her drills, and your hat survived. Impressive.
+ja: ららすけさん、牧場のお手伝いしてたんですって？　かっこいいです！
+en: Lalasuke, I heard you were helping on a ranch! That's so cool!
+ja: ……卵とミルクで、パンケーキ。カードで言えば、基本の2枚が決め手、ということですね
+en: ...Eggs and milk make the pancake. In card terms, the two basic cards win the game.
+ja: やあ、ららすけくん。今日は楽しみにしてきたよ
+en: Hello, Lalasuke. I've been looking forward to today.
+ja: お待たせ！　新メニュー、ふわふわパンケーキだよ
+en: Here it is! Our new menu item: fluffy pancakes!
+ja: ららすけさんが届けてくれた卵とミルクのおかげで、こんなにふっくら焼けたんだ
+en: Thanks to the eggs and milk you sent, Lalasuke, they came out lovely and puffy.
+ja: おいしーい！　おかわり！
+en: So yummy! Seconds, please!
+ja: ふわっふわ……！　お店で毎日食べたいです
+en: So fluffy...! I want these every day.
+ja: ……ふん。あたしの卵とミルクなんだから、うまいに決まってるさ
+en: ...Hmph. Of course they're good. They're my eggs and milk.
+ja: コマさん！　来てくださったのですか
+en: Koma! You came!
+ja: ポン吉がうるさくてね。……まあ、あんたのおかげで、この子たちの卵が町に届いた。ありがとよ
+en: Ponkichi wouldn't stop nagging. ...Well, thanks to you, my girls' eggs made it to town. Much obliged.
+ja: ……こちらこそ。良い一週間でございました
+en: ...The pleasure was mine. It was a wonderful week.
+ja: お待たせ！　新メニュー、はちみつパンケーキだよ
+en: Here it is! Our new menu item: honey pancakes!
+ja: 卵とミルクだけのつもりだったんだけど、コマさんが はちみつまで届けてくれてね
+en: I only asked for eggs and milk, but Koma sent honey too.
+ja: はちみつ！？　あまーい！　おかわり！
+en: Honey!? So sweet! Seconds, please!
+ja: ……はちみつ。これは、予想外の切り札ですね
+en: ...Honey. Now that's an unexpected trump card.
+ja: ふん、あたしは何もしてないよ。花を咲かせて、みつばちを連れてきたのは この子さ
+en: Hmph, I didn't do a thing. This one grew the flowers and brought the bees home.
+ja: 花畑にみつばちが戻ってくるなんて、思ってもみなかった。……ありがとよ、ららすけ
+en: I never thought I'd see bees in that flower bed again. ...Thank you, Lalasuke.
+ja: お待たせ！　新メニュー……特製はちみつパンケーキだよ！
+en: Here it is! Our new menu item... the Special Honey Pancakes!
+ja: とびきりの卵とミルクに、花畑のはちみつ。こんなにいい材料がそろうなんて、夢みたいだ
+en: The finest eggs and milk, and honey from the flower bed. Ingredients like these are a dream come true.
+ja: すっごーい！　三段だ！　おかわり！
+en: Whoa! Three layers! Seconds, please!
+ja: お店の看板メニュー、まちがいなしですね！
+en: This is going to be the cafe's signature dish!
+ja: ……うむ。これは、手紙に書いて残しておきたい味だね
+en: ...Mm. A flavor worth writing down in a letter.
+ja: ……ふん。うちの子たちが、本気を出しただけさ
+en: ...Hmph. My animals just gave it their all, that's all.
+ja: ららすけ。こっこも ぴよこも けっこーも、モカも、みつばちたちも。みんな、あんたを待ってるよ
+en: Lalasuke. Clucky, Peepy, Doodle, Mocha, and the bees too. They're all waiting for you.
+ja: ……だから、また来ておくれ。帽子はちゃんと、汚さずにね
+en: ...So come back again. And keep that hat clean.
+ja: ……はい。紳士の約束でございます
+en: ...I shall. You have a gentleman's word.
+ja: あいつが『また来い』なんて言うのは、はじめて聞いたよ
+en: First time I've ever heard her say "come back."
+ja: ららすけさん、牧場の卵とミルクとはちみつ、これからも届けてもらえることになったよ。ほんとうに ありがとう
+en: Lalasuke, the ranch will keep sending us eggs, milk and honey from now on. Thank you, truly.

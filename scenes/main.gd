@@ -21,11 +21,13 @@ const HIVE_POS := Vector2(590, 450)
 const NEEDS := {"chicken": ["feed", "water", "pet"], "cow": ["hay", "water", "brush"], "flower": ["water"], "hive": ["check"], "feeder": ["feed"], "hayrack": ["hay"]}
 const NEED_BASE := {"chicken": 9.0, "cow": 10.0, "flower": 18.0, "hive": 18.0, "feeder": 16.0, "hayrack": 18.0}
 const DAY_SPEEDUP := 0.93           # 1日ごとに吹き出しの間かくが何倍になるか
+const DAY_SPEEDUP_BEES := 0.95      # 花畑を植えたあと（やることが増えるので少しゆるめ）
 const MAX_NEEDS := 4                # 同時に出る吹き出しの上限
 const FEEDER_POS := Vector2(400, 890)   # えさ入れ（買うと にわとりの『ごはん』はここにまとめて入れる）
 const HAYRACK_POS := Vector2(620, 840)  # ほし草入れ
 const WANT := {"feed": "feed", "hay": "hay", "water": "water", "brush": "brush", "pet": "", "check": "", "build": ""}
 const GRACE := 4.0                  # 吹き出しが出てから機嫌が下がり始めるまで
+const GRACE_BEES := 6.0             # 花畑を植えたあと
 const WAIT_DROP := 2.2              # 待たせている間、1秒ごとに下がる機嫌
 const POOP_DROP := 0.25             # おとしもの1つで、動物の機嫌が1秒ごとに下がる
 const CARE_UP := 16.0               # お世話で上がる機嫌
@@ -184,7 +186,7 @@ func _start_day() -> void:
 
 func _interval(base: float) -> float:
 	# 日が進むと短くなる（1日ごとに DAY_SPEEDUP 倍）
-	return base * pow(DAY_SPEEDUP, day - 1) * randf_range(0.8, 1.25)
+	return base * pow(DAY_SPEEDUP_BEES if flower_stage >= 1 else DAY_SPEEDUP, day - 1) * randf_range(0.8, 1.25)
 
 
 func _end_day() -> void:
@@ -383,7 +385,7 @@ func _update_beings(delta: float) -> void:
 				_wander(b, delta)
 		else:
 			b.wait += delta
-			if b.wait > GRACE and b.need != "build":
+			if b.wait > _grace() and b.need != "build":
 				if b.kind == "feeder" or b.kind == "hayrack":
 					# 入れ物がからっぽ → 食べる子たちの機嫌が下がる
 					for a in _animals():
@@ -541,7 +543,7 @@ func _finish_job() -> void:
 			else:
 				b.next = randf_range(2.0, 4.0)
 			return
-		b.mood = minf(100, b.mood + CARE_UP + (QUICK_BONUS if b.wait <= GRACE else 0.0))
+		b.mood = minf(100, b.mood + CARE_UP + (QUICK_BONUS if b.wait <= _grace() else 0.0))
 		fx.append({"pos": top, "t": 0.0, "kind": b.need})
 		b.need = ""
 		b.next = _interval(NEED_BASE[b.kind])
@@ -872,7 +874,7 @@ func _draw_overlay() -> void:
 		if b.need == "":
 			continue
 		var c: Vector2 = b.pos + Vector2(0, _bubble_y(b))
-		var urgent: bool = b.wait > GRACE and b.need != "build"
+		var urgent: bool = b.wait > _grace() and b.need != "build"
 		c.x += sin(b.t * 20) * 2 if urgent else 0.0
 		var bg := Color(1, 0.93, 0.93) if urgent else Color(1, 1, 1)
 		o.draw_circle(c, 26, INK)
@@ -1204,3 +1206,8 @@ func _container(w: Node2D, p: Vector2, b: Dictionary, fill: Color) -> void:
 		for k in 7:
 			w.draw_circle(p + Vector2(-33 + k * 11, -20 - (k % 2) * 4), 6, fill)
 	w.draw_string(FONT, p + Vector2(-60, 36), b.name, HORIZONTAL_ALIGNMENT_CENTER, 120, 18, INK)
+
+
+# 花畑を植えたら（みつばちルート）待ってくれる時間を少し長く
+func _grace() -> float:
+	return GRACE_BEES if flower_stage >= 1 else GRACE

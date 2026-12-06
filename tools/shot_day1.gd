@@ -6,6 +6,7 @@ extends SceneTree
 func shot(name: String) -> void:
 	for f in 6:
 		await process_frame
+	m.story_layer.visible = false  # はじまりのお話は飛ばす
 	root.get_texture().get_image().save_png("res://build/shots/%s.png" % name)
 
 

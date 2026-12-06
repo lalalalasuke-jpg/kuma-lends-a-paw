@@ -36,6 +36,11 @@ const WORK_TIME := 0.45             # お世話にかかる時間
 const PICK_TIME := 0.25             # 道具をとる時間
 const QUEUE_MAX := 6
 const CS := 1.6                     # にわとりの大きさ
+const HEN_LOOK := {                  # 名前 → [大きさ, 体の色, とさかの大きさ]
+	"こっこ": [1.1, Color(1, 0.99, 0.96), 7.0],
+	"ぴよこ": [0.85, Color(1, 0.99, 0.96), 3.5],
+	"けっこー": [1.0, Color(0.8, 0.56, 0.36), 5.0],
+}
 # とくに何もない朝の、コマさんのひとこと
 const MORNING := {
 	3: "きのうの卵、ポン吉の孫が
@@ -837,22 +842,27 @@ func _wild_flower(w: Node2D, p: Vector2) -> void:
 func _chicken(w: Node2D, c: Dictionary) -> void:
 	var f: float = c.face
 	var hop := -absf(sin(c.t * 9)) * 3 if c.need == "" and c.pos.distance_to(c.target) > 4 else 0.0
-	w.draw_set_transform(c.pos, 0, Vector2(CS, CS))
+	# 見た目は ごほうびの絵に合わせる: こっこ＝白・大きめ・とさか大／ぴよこ＝白・小さめ・とさか小／けっこー＝茶色
+	var look: Array = HEN_LOOK.get(c.name, [1.0, Color(1, 0.99, 0.96), 5.0])
+	var sz: float = look[0]
+	var body: Color = look[1]
+	var comb: float = look[2]
+	w.draw_set_transform(c.pos, 0, Vector2(CS, CS) * sz)
 	var p := Vector2(0, hop)
 	_ellipse(w, Vector2(0, 26), Vector2(26, 8), Color(0, 0, 0, 0.15))
 	for k in [-8, 8]:
 		w.draw_line(Vector2(k, 14), Vector2(k, 26), Color(0.9, 0.6, 0.2), 3)
 	var tail := PackedVector2Array([p + Vector2(-f * 22, -4), p + Vector2(-f * 40, -22), p + Vector2(-f * 30, 6)])
-	w.draw_colored_polygon(tail, Color(1, 1, 1))
+	w.draw_colored_polygon(tail, body.lightened(0.15))
 	w.draw_polyline(tail, INK, 1.5)
 	_ellipse(w, p, Vector2(28, 23), INK)
-	_ellipse(w, p, Vector2(26, 21), Color(1, 0.99, 0.96))
-	w.draw_arc(p + Vector2(-f * 4, 2), 12, 0.2, PI - 0.2, 10, Color(0.85, 0.83, 0.8), 3)
+	_ellipse(w, p, Vector2(26, 21), body)
+	w.draw_arc(p + Vector2(-f * 4, 2), 12, 0.2, PI - 0.2, 10, body.darkened(0.15), 3)
 	var h := p + Vector2(f * 18, -20)
 	w.draw_circle(h, 15, INK)
-	w.draw_circle(h, 13.5, Color(1, 0.99, 0.96))
+	w.draw_circle(h, 13.5, body)
 	for k in 3:
-		w.draw_circle(h + Vector2(-4 + k * 5, -14 + absf(k - 1) * 2), 5, Color(0.9, 0.25, 0.25))
+		w.draw_circle(h + Vector2(-4 + k * 5, -12 - comb * 0.4 + absf(k - 1) * 2), comb, Color(0.9, 0.25, 0.25))
 	w.draw_colored_polygon(PackedVector2Array([h + Vector2(f * 11, -3), h + Vector2(f * 22, 1), h + Vector2(f * 11, 5)]), Color(0.98, 0.7, 0.2))
 	w.draw_circle(h + Vector2(f * 5, -3), 2.6, INK)
 	w.draw_circle(h + Vector2(f * 8, 9), 3.5, Color(0.95, 0.35, 0.35))
@@ -863,28 +873,32 @@ func _chicken(w: Node2D, c: Dictionary) -> void:
 func _cow(w: Node2D, c: Dictionary) -> void:
 	var f: float = c.face
 	var p: Vector2 = c.pos
-	var white := Color(1, 0.99, 0.96)
-	var spot := Color(0.3, 0.27, 0.27)
+	# ごほうびの絵に合わせて、やさしい茶色（ジャージー牛ふう）＋首にベル
+	var white := Color(0.8, 0.58, 0.4)
+	var spot := Color(0.62, 0.42, 0.28)
 	_ellipse(w, p + Vector2(0, 48), Vector2(62, 12), Color(0, 0, 0, 0.15))
 	for k in [-38, -18, 18, 38]:  # 足
 		w.draw_rect(Rect2(p + Vector2(k - 7, 12), Vector2(14, 36)), INK)
 		w.draw_rect(Rect2(p + Vector2(k - 5, 12), Vector2(10, 33)), white)
 	_ellipse(w, p, Vector2(62, 38), INK)          # からだ
 	_ellipse(w, p, Vector2(59, 35), white)
-	_ellipse(w, p + Vector2(-f * 22, -10), Vector2(18, 13), spot)
-	_ellipse(w, p + Vector2(f * 12, 12), Vector2(14, 10), spot)
 	w.draw_line(p + Vector2(-f * 60, -6), p + Vector2(-f * 72, 16), INK, 3)  # しっぽ
 	var h := p + Vector2(f * 62, -28)               # 頭
 	_ellipse(w, h, Vector2(28, 26), INK)
 	_ellipse(w, h, Vector2(26, 24), white)
-	_ellipse(w, h + Vector2(f * 8, 12), Vector2(18, 12), Color(1, 0.75, 0.75))  # 鼻
+	_ellipse(w, h + Vector2(f * 8, 12), Vector2(18, 12), Color(0.95, 0.87, 0.76))  # 鼻（ジャージー牛の白っぽい口もと）
 	w.draw_circle(h + Vector2(f * 3, 12), 2.5, INK)
 	w.draw_circle(h + Vector2(f * 13, 12), 2.5, INK)
-	w.draw_circle(h + Vector2(f * 2, -6), 3, INK)   # 目
-	w.draw_circle(h + Vector2(f * 16, -6), 3, INK)
+	w.draw_circle(h + Vector2(f * 2, -6), 4, INK)   # 目
+	w.draw_circle(h + Vector2(f * 16, -6), 4, INK)
 	for k in [-1, 1]:  # つの・耳
 		w.draw_line(h + Vector2(k * 10, -22), h + Vector2(k * 16, -34), Color(0.95, 0.88, 0.7), 5)
 		_ellipse(w, h + Vector2(k * 28, -12), Vector2(10, 6), spot)
+	# ベル
+	var bell := h + Vector2(-f * 14, 26)
+	w.draw_line(h + Vector2(-f * 26, 14), h + Vector2(f * 2, 22), Color(0.45, 0.3, 0.2), 4)
+	w.draw_circle(bell, 7, INK)
+	w.draw_circle(bell, 5.5, Color(0.95, 0.78, 0.3))
 	w.draw_string(FONT, p + Vector2(-50, 92), c.name, HORIZONTAL_ALIGNMENT_CENTER, 100, 20, INK)
 
 
